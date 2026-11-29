@@ -67,4 +67,18 @@ class InputHandlerTest {
         assertEquals(Difficulty.MEDIUM, game.getDifficulty(), "Deve selecionar modo MEDIUM ao clicar no botão MÉDIO");
         assertEquals(GameState.MENU, game.getState());
     }
+
+    @Test
+    @DisplayName("Pressionar F11 deve acionar o callback de alternância de tela cheia")
+    void deveAcionarCallbackDeTelaCheiaAoPressionarF11() {
+        Game game = new Game();
+        InputHandler handler = new InputHandler(game);
+        boolean[] fullscreenToggled = new boolean[]{false};
+        handler.setOnToggleFullscreen(() -> fullscreenToggled[0] = true);
+
+        handler.keyPressed(new KeyEvent(dummyPanel, KeyEvent.KEY_PRESSED, 0L, 0, KeyEvent.VK_F11, KeyEvent.CHAR_UNDEFINED));
+        handler.keyReleased(new KeyEvent(dummyPanel, KeyEvent.KEY_RELEASED, 0L, 0, KeyEvent.VK_F11, KeyEvent.CHAR_UNDEFINED));
+
+        org.junit.jupiter.api.Assertions.assertTrue(fullscreenToggled[0], "F11 deve acionar a alternância de tela cheia");
+    }
 }

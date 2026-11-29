@@ -53,7 +53,7 @@ public class GamePanel extends JPanel {
         setFocusable(true);
 
         // Registra listeners de teclado e mouse
-        this.inputHandler = new InputHandler(game, musicPlayer::toggleMute);
+        this.inputHandler = new InputHandler(game, musicPlayer::toggleMute, this::toGameCoordinates);
         addKeyListener(inputHandler);
         addMouseListener(inputHandler);
 
@@ -112,6 +112,32 @@ public class GamePanel extends JPanel {
         g2d.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
         g2d.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
 
+        int panelWidth = getWidth();
+        int panelHeight = getHeight();
+
+        // Fundo preto para barras laterais/topo (letterbox / pillarbox)
+        g2d.setColor(Color.BLACK);
+        g2d.fillRect(0, 0, panelWidth, panelHeight);
+
+        // Calcula a escala uniforme proporcional mantendo o aspect ratio do jogo (400x600)
+        double scaleX = (double) panelWidth / GameConfig.WINDOW_WIDTH;
+        double scaleY = (double) panelHeight / GameConfig.WINDOW_HEIGHT;
+        double scale = Math.min(scaleX, scaleY);
+
+        int viewWidth = (int) Math.round(GameConfig.WINDOW_WIDTH * scale);
+        int viewHeight = (int) Math.round(GameConfig.WINDOW_HEIGHT * scale);
+        int offsetX = (panelWidth - viewWidth) / 2;
+        int offsetY = (panelHeight - viewHeight) / 2;
+
+        // Salva transformação antes de aplicar escala e centralização
+        java.awt.geom.AffineTransform oldTransform = g2d.getTransform();
+        java.awt.Shape oldClip = g2d.getClip();
+
+        // Define área de recorte e posicionamento
+        g2d.translate(offsetX, offsetY);
+        g2d.scale(scale, scale);
+        g2d.clipRect(0, 0, GameConfig.WINDOW_WIDTH, GameConfig.WINDOW_HEIGHT);
+
         // 1. Céu com gradiente e nuvens de fundo
         drawBackground(g2d);
 
@@ -132,6 +158,36 @@ public class GamePanel extends JPanel {
         } else if (game.getState() == GameState.GAME_OVER) {
             gameOverScreen.draw(g2d, game);
         }
+
+        // Restaura transformação gráfica original
+        g2d.setTransform(oldTransform);
+        g2d.setClip(oldClip);
+    }
+
+    /**
+     * Converte um ponto da tela do painel (pixel real) para as coordenadas lógicas do jogo (400x600).
+     * Retorna {@code null} se o clique ocorrer nas barras pretas fora do campo de jogo.
+     */
+    public java.awt.Point toGameCoordinates(java.awt.Point screenPoint) {
+        if (screenPoint == null) {
+            return null;
+        }
+        int panelWidth = getWidth();
+        int panelHeight = getHeight();
+        double scale = Math.min((double) panelWidth / GameConfig.WINDOW_WIDTH,
+                                (double) panelHeight / GameConfig.WINDOW_HEIGHT);
+        if (scale <= 0) {
+            return screenPoint;
+        }
+        int viewWidth = (int) Math.round(GameConfig.WINDOW_WIDTH * scale);
+        int viewHeight = (int) Math.round(GameConfig.WINDOW_HEIGHT * scale);
+        int offsetX = (panelWidth - viewWidth) / 2;
+        int offsetY = (panelHeight - viewHeight) / 2;
+
+        int gameX = (int) Math.round((screenPoint.x - offsetX) / scale);
+        int gameY = (int) Math.round((screenPoint.y - offsetY) / scale);
+
+        return new java.awt.Point(gameX, gameY);
     }
 
     /**
@@ -140,10 +196,10 @@ public class GamePanel extends JPanel {
     private void drawBackground(Graphics2D g) {
         GradientPaint skyGradient = new GradientPaint(
                 0, 0, new Color(112, 197, 206),
-                0, getHeight(), new Color(200, 235, 245)
+                0, GameConfig.WINDOW_HEIGHT, new Color(200, 235, 245)
         );
         g.setPaint(skyGradient);
-        g.fillRect(0, 0, getWidth(), getHeight());
+        g.fillRect(0, 0, GameConfig.WINDOW_WIDTH, GameConfig.WINDOW_HEIGHT);
 
         // Desenha nuvens suaves decorativas
         g.setColor(new Color(255, 255, 255, 120));

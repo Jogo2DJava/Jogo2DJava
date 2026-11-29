@@ -22,23 +22,37 @@ public class InputHandler extends MouseAdapter implements KeyListener {
 
     private final Game game;
     private final Runnable onToggleMute;
+    private final java.util.function.Function<java.awt.Point, java.awt.Point> coordinateTransformer;
+    private Runnable onToggleFullscreen;
     private boolean spacePressed;
     private boolean mutePressed;
     private boolean difficultyKeyPressed;
+    private boolean fullscreenKeyPressed;
 
     public InputHandler(Game game) {
-        this(game, null);
+        this(game, null, null);
     }
 
     public InputHandler(Game game, Runnable onToggleMute) {
+        this(game, onToggleMute, null);
+    }
+
+    public InputHandler(Game game, Runnable onToggleMute,
+                        java.util.function.Function<java.awt.Point, java.awt.Point> coordinateTransformer) {
         if (game == null) {
             throw new IllegalArgumentException("O jogo não pode ser nulo.");
         }
         this.game = game;
         this.onToggleMute = onToggleMute;
+        this.coordinateTransformer = coordinateTransformer;
         this.spacePressed = false;
         this.mutePressed = false;
         this.difficultyKeyPressed = false;
+        this.fullscreenKeyPressed = false;
+    }
+
+    public void setOnToggleFullscreen(Runnable onToggleFullscreen) {
+        this.onToggleFullscreen = onToggleFullscreen;
     }
 
     private void handlePrimaryAction() {
@@ -70,6 +84,11 @@ public class InputHandler extends MouseAdapter implements KeyListener {
                 mutePressed = true;
                 onToggleMute.run();
             }
+        } else if (keyCode == KeyEvent.VK_F11) {
+            if (!fullscreenKeyPressed && onToggleFullscreen != null) {
+                fullscreenKeyPressed = true;
+                onToggleFullscreen.run();
+            }
         } else if (isDifficultyToggleKey(keyCode)) {
             if (!difficultyKeyPressed && game.getState() == GameState.MENU) {
                 difficultyKeyPressed = true;
@@ -95,6 +114,8 @@ public class InputHandler extends MouseAdapter implements KeyListener {
             spacePressed = false;
         } else if (keyCode == KeyEvent.VK_M) {
             mutePressed = false;
+        } else if (keyCode == KeyEvent.VK_F11) {
+            fullscreenKeyPressed = false;
         } else if (isDifficultyToggleKey(keyCode)
                 || keyCode == KeyEvent.VK_1 || keyCode == KeyEvent.VK_NUMPAD1
                 || keyCode == KeyEvent.VK_2 || keyCode == KeyEvent.VK_NUMPAD2) {
@@ -121,12 +142,19 @@ public class InputHandler extends MouseAdapter implements KeyListener {
         }
         // Dispara ação apenas com o botão esquerdo do mouse
         if (e.getButton() == MouseEvent.BUTTON1) {
+            java.awt.Point pt = e.getPoint();
+            if (coordinateTransformer != null) {
+                java.awt.Point transformed = coordinateTransformer.apply(pt);
+                if (transformed != null) {
+                    pt = transformed;
+                }
+            }
             if (game.getState() == GameState.MENU) {
-                if (MenuScreen.MEDIUM_BUTTON_BOUNDS.contains(e.getPoint())) {
+                if (MenuScreen.MEDIUM_BUTTON_BOUNDS.contains(pt)) {
                     game.setDifficulty(Difficulty.MEDIUM);
                     return;
                 }
-                if (MenuScreen.HARD_BUTTON_BOUNDS.contains(e.getPoint())) {
+                if (MenuScreen.HARD_BUTTON_BOUNDS.contains(pt)) {
                     game.setDifficulty(Difficulty.HARD);
                     return;
                 }

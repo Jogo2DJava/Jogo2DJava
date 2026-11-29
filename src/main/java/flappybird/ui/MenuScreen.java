@@ -67,8 +67,8 @@ public class MenuScreen implements Screen {
         }
 
         // 5. Instruções de controle
-        DrawUtils.drawCenteredOutlinedText(g, "[←/→] ou [1/2] Dificuldade • [ESPAÇO] Jogar", 468, INSTRUCTION_FONT, TEXT_COLOR, OUTLINE_COLOR);
-        DrawUtils.drawCenteredOutlinedText(g, "[M] Ligar / Silenciar Música", 490, INSTRUCTION_FONT, TEXT_COLOR, OUTLINE_COLOR);
+        DrawUtils.drawCenteredOutlinedText(g, "[←/→] ou [1/2] Dificuldade • [ESPAÇO] Jogar", 462, INSTRUCTION_FONT, TEXT_COLOR, OUTLINE_COLOR);
+        DrawUtils.drawCenteredOutlinedText(g, "[F11] Tela Cheia • [M] Música", 484, INSTRUCTION_FONT, TEXT_COLOR, OUTLINE_COLOR);
 
         // 6. Rodapé acadêmico
         DrawUtils.drawCenteredOutlinedText(g, "Análise e Desenvolvimento de Sistemas • Java 2D POO", 555, FOOTER_FONT, new Color(240, 240, 240), OUTLINE_COLOR);
